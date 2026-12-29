@@ -161,21 +161,33 @@ function placementText(p){return state.placements[p]?`<small class="place">${sta
 function showFireworks(player){
  const layer=document.createElement('div');layer.className='fireworks-layer';layer.setAttribute('aria-hidden','true');
  document.body.appendChild(layer);
- const colors=['#e3a72f','#d95d39','#4d9b78','#648cc8','#b36ac5'];
- [0,1,2].forEach((burst)=>{
+ const colors=['#e3a72f','#d95d39','#4d9b78','#648cc8','#b36ac5','#f06f9b','#f4c84a','#55b8b0'];
+ const launch=(burst)=>{
   const group=document.createElement('div');group.className='firework-burst';
-  group.style.left=(35+burst*15)+'%';group.style.top=(27+(burst%2)*12)+'%';
-  for(let i=0;i<16;i++){
+  group.style.left=(8+Math.random()*84)+'%';
+  group.style.top=(10+Math.random()*68)+'%';
+  const count=30+Math.floor(Math.random()*15);
+  for(let i=0;i<count;i++){
    const spark=document.createElement('i');spark.className='spark';
-   const angle=(Math.PI*2*i/16)+(burst*.18),distance=35+Math.random()*35;
+   const angle=(Math.PI*2*i/count)+(Math.random()*.12);
+   const distance=45+Math.random()*105;
    spark.style.setProperty('--dx',(Math.cos(angle)*distance)+'px');
    spark.style.setProperty('--dy',(Math.sin(angle)*distance)+'px');
-   spark.style.setProperty('--spark',colors[(i+burst)%colors.length]);
-   spark.style.animationDelay=(burst*100)+'ms';group.appendChild(spark);
+   spark.style.setProperty('--spark',colors[Math.floor(Math.random()*colors.length)]);
+   spark.style.animationDelay=(Math.random()*180)+'ms';
+   spark.style.width=(5+Math.random()*5)+'px';
+   spark.style.height=spark.style.width;
+   group.appendChild(spark);
   }
   layer.appendChild(group);
- });
- window.setTimeout(()=>layer.remove(),5000);
+ };
+ // Repeated waves across the screen for a fuller five-second celebration.
+ for(let wave=0;wave<5;wave++){
+  for(let burst=0;burst<5;burst++){
+   window.setTimeout(()=>launch(burst),wave*850+burst*110);
+  }
+ }
+ window.setTimeout(()=>layer.remove(),5600);
 }
 
 function render(){
