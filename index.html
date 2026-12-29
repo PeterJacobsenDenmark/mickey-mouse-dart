@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eee4cf">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>Mickey Mouse – Dart</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Kalam:wght@400;700&display=swap');
+:root{--ink:#29251f;--muted:#756b5a;--paper:#f5eedf;--line:#cfc2aa;--green:#367653;--red:#a64e3f}
+*{box-sizing:border-box}
+body{margin:0;background:#d9cfbb;color:var(--ink);font-family:'Patrick Hand',system-ui,sans-serif;padding:16px}
+.app{max-width:980px;margin:auto;background:var(--paper);min-height:95vh;padding:clamp(16px,3vw,30px);border:1px solid #c7b99f;box-shadow:4px 5px 0 #b8aa91,0 12px 35px #74664b55;position:relative}
+.app:before{content:"";position:absolute;inset:8px;border:1px dashed #c9b99b;pointer-events:none}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px double var(--line);padding-bottom:12px;gap:12px}
+h1{font:700 clamp(30px,6vw,48px) 'Kalam',cursive;margin:0;letter-spacing:-1px;transform:rotate(-1deg)}
+.sub{font-size:15px;color:var(--muted);letter-spacing:2px}
+.logo{font-size:40px;transform:rotate(9deg)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0;align-items:center}
+button{font:20px 'Patrick Hand',sans-serif;border:2px solid var(--ink);border-radius:8px 11px 7px 10px;background:#fffaf0;color:var(--ink);padding:7px 14px;cursor:pointer;box-shadow:2px 2px 0 #b9aa90;transition:.12s}
+button:hover{transform:translateY(-1px);background:#fff}
+button:active{transform:translate(1px,1px);box-shadow:none}
+button.primary{background:#e3eadc;border-color:var(--green)}
+button.danger{background:#f3e1d9;border-color:var(--red)}
+button.small{font-size:16px;padding:4px 10px}
+.status{margin-left:auto;color:var(--muted);font-size:17px}
+.paper-note{background:#fff9e9;border-left:4px solid #b69a62;padding:8px 12px;margin:12px 0;color:#625844;font-size:17px;transform:rotate(.2deg)}
+.table-wrap{overflow-x:auto;padding:3px 2px 12px}
+table{border-collapse:separate;border-spacing:5px;width:100%;min-width:520px}
+th,td{text-align:center;padding:5px 3px}
+th{font:700 19px 'Kalam',cursive;min-width:88px}
+th:first-child{min-width:84px;text-align:left}
+td:first-child{font:700 22px 'Kalam',cursive;text-align:left;background:#e8ddc8;border:1px solid #c7b99f;border-radius:5px 9px 5px 8px;padding-left:12px}
+.cell{width:100%;min-width:78px;height:53px;padding:2px;background:#fffaf0;border:1.5px solid #c8bda8;border-radius:8px 5px 9px 6px;box-shadow:1px 2px 0 #d5c9b5}
+.cell svg{width:48px;height:40px;display:block;margin:auto}
+.cell.done{background:#e8f0e5;border-color:#78a080}
+.cell:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #497c9c;outline-offset:2px}
+.playerhead{display:flex;flex-direction:column;align-items:center;gap:3px}
+.playerhead button{font-size:13px;padding:1px 6px;border-width:1px;box-shadow:none}
+.playerhead .name{max-width:105px;overflow-wrap:anywhere}
+.panel{border-top:2px dashed var(--line);margin-top:22px;padding-top:16px}
+h2{font:700 25px 'Kalam',cursive;margin:0 0 10px}
+input{font:19px 'Patrick Hand',sans-serif;padding:8px 10px;border:2px solid #b9aa90;border-radius:7px;background:#fffaf0;min-width:0}
+.addrow{display:flex;gap:8px;flex-wrap:wrap}
+.addrow input{flex:1}
+.history-item{border:1px dashed #b9aa90;background:#fff9ed;border-radius:8px;padding:10px 12px;margin:8px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.history-item strong{font:700 19px 'Kalam',cursive}
+.history-item small{display:block;color:var(--muted);font-size:15px}
+.empty{color:var(--muted);font-size:17px;font-style:italic}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:16px;margin:10px 0}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend svg{width:28px;height:25px}
+footer{color:#8b806d;font-size:14px;text-align:center;margin-top:24px}
+dialog{border:2px solid var(--ink);border-radius:12px;background:var(--paper);max-width:420px;width:calc(100% - 32px);box-shadow:5px 6px 0 #8e8069}
+dialog::backdrop{background:#2b261f88}
+.dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+@media(max-width:600px){body{padding:0}.app{padding:15px 10px;min-height:100vh;border:0}.app:before{inset:4px}.status{width:100%;margin-left:0}.toolbar{margin:12px 0}button{font-size:18px}.paper-note{font-size:16px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div><h1>Mickey Mouse</h1><div class="sub">DART · SCOREBOG</div></div><div class="logo">🎯</div></header>
+<div class="toolbar">
+  <button class="primary" id="newGame">＋ Nyt spil</button>
+  <button id="undo">↶ Fortryd</button>
+  <button class="danger" id="reset">Nulstil spil</button>
+  <div class="status" id="gameStatus">Klar til kamp!</div>
+</div>
+<div class="paper-note">Sæt kryds på din egen kolonne. Tre markeringer lukker et mål. Første spiller, der lukker alle mål, vinder.</div>
+<div class="table-wrap"><table id="scoreTable" aria-label="Mickey Mouse scoretavle"></table></div>
+<div class="legend">
+<span><svg viewBox="0 0 64 42"><path d="M12 34 Q27 22 49 6" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg> 1 · Streg</span>
+<span><svg viewBox="0 0 64 42"><path d="M12 6 Q28 21 51 35 M50 6 Q28 21 12 35" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg> 2 · Kryds</span>
+<span><svg viewBox="0 0 64 42"><path d="M12 6 Q28 21 51 35 M50 6 Q28 21 12 35" fill="none" stroke="#367653" stroke-width="4" stroke-linecap="round"/><path d="M32 2 C45 1 57 9 57 21 C57 34 46 40 32 40 C17 40 6 32 7 20 C7 8 19 2 32 2Z" fill="none" stroke="#367653" stroke-width="3"/></svg> 3 · Lukket</span>
+</div>
+<section class="panel">
+<h2>Spillere</h2>
+<div class="addrow"><input id="playerName" maxlength="20" placeholder="Skriv et spillernavn" aria-label="Spillernavn"><button class="primary" id="addPlayer">Tilføj spiller</button></div>
+</section>
+<section class="panel">
+<h2>Spilhistorik</h2><div id="history"><p class="empty">Afsluttede spil vises her.</p></div>
+</section>
+<footer>Gemmes automatisk på denne enhed · Mickey Mouse Dart</footer>
+</main>
+<dialog id="confirmDialog"><h2 id="dialogTitle">Er du sikker?</h2><p id="dialogText"></p><div class="dialog-actions"><button id="cancelDialog">Annuller</button><button class="danger" id="confirmDialogBtn">Bekræft</button></div></dialog>
+<script>
+const TARGETS=['20','19','18','17','16','15','14','13','12','11','TRIPLE','DOUBLE','BULL'];
+const KEY='mickeyMouseDart.v1';
+const fresh=()=>({players:['Peter','Yasmin','Balder'],marks:{},history:[],undo:[],gameNo:1});
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY))||fresh()}catch{state=fresh()}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function nmarks(p,t){return state.marks[p]?.[t]||0}
+function total(p){return TARGETS.filter(t=>nmarks(p,t)===3).length}
+function isWinner(p){return TARGETS.every(t=>nmarks(p,t)===3)}
+function snapshot(){state.undo.push(JSON.stringify({marks:state.marks,history:state.history,gameNo:state.gameNo}));if(state.undo.length>100)state.undo.shift()}
+function svgMark(n){if(n===0)return '';if(n===1)return `<svg viewBox="0 0 64 42"><path d="M12 34 Q27 22 49 6" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg>`;if(n===2)return `<svg viewBox="0 0 64 42"><path d="M12 6 Q28 21 51 35 M50 6 Q28 21 12 35" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg>`;return `<svg viewBox="0 0 64 42"><path d="M12 6 Q28 21 51 35 M50 6 Q28 21 12 35" fill="none" stroke="#367653" stroke-width="4" stroke-linecap="round"/><path d="M32 2 C45 1 57 9 57 21 C57 34 46 40 32 40 C17 40 6 32 7 20 C7 8 19 2 32 2Z" fill="none" stroke="#367653" stroke-width="3" stroke-linecap="round"/></svg>`}
+function render(){
+ const table=document.getElementById('scoreTable');
+ table.innerHTML='<thead><tr><th>MÅL</th>'+state.players.map(p=>`<th><div class="playerhead"><span class="name">${escapeHtml(p)}</span><button data-remove="${escapeHtml(p)}" title="Fjern spiller">Fjern</button></div></th>`).join('')+'</tr></thead><tbody>'+
+ TARGETS.map(t=>`<tr><td>${t}</td>${state.players.map(p=>{let n=nmarks(p,t);return `<td><button class="cell ${n===3?'done':''}" data-p="${escapeHtml(p)}" data-t="${t}" aria-label="${escapeHtml(p)}, ${t}, ${n} af 3 markeringer" title="${escapeHtml(p)} – ${t}: ${n}/3">${svgMark(n)}</button></td>`}).join('')}</tr>`).join('')+'</tbody>';
+ document.getElementById('gameStatus').textContent=state.players.filter(isWinner).length?`🏆 ${state.players.find(isWinner)} har vundet!`:state.players.map(p=>`${p}: ${total(p)}/13`).join(' · ');
+ document.getElementById('history').innerHTML=state.history.length?state.history.slice().reverse().map(h=>`<div class="history-item"><div><strong>${escapeHtml(h.winner)} vandt!</strong><small>${escapeHtml(h.date)} · Spil #${h.no} · ${h.players.map(escapeHtml).join(', ')}</small></div><span>🏆</span></div>`).join(''):'<p class="empty">Afsluttede spil vises her.</p>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('scoreTable').addEventListener('click',e=>{
+ const remove=e.target.closest('[data-remove]');if(remove){const p=remove.dataset.remove;if(state.players.length<2)return alert('Der skal være mindst to spillere.');if(!confirm(`Fjern ${p} fra spillet?`))return;snapshot();state.players=state.players.filter(x=>x!==p);delete state.marks[p];save();return}
+ const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p,t=b.dataset.t;
+ if(isWinner(p))return;
+ snapshot();state.marks[p]??={};state.marks[p][t]=(nmarks(p,t)+1)%4;
+ if(isWinner(p)){const h={winner:p,date:new Date().toLocaleString('da-DK'),no:state.gameNo,players:[...state.players]};state.history.push(h);state.gameNo++;alert(`Tillykke ${p}! Du har lukket alle 13 mål og vundet!`)}
+ save();
+});
+document.getElementById('addPlayer').onclick=()=>{const input=document.getElementById('playerName'),p=input.value.trim();if(!p)return;if(state.players.some(x=>x.toLowerCase()===p.toLowerCase()))return alert('Spilleren er allerede med.');snapshot();state.players.push(p);input.value='';save()};
+document.getElementById('playerName').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('addPlayer').click()});
+document.getElementById('undo').onclick=()=>{if(!state.undo.length)return alert('Der er ikke noget at fortryde.');const prev=JSON.parse(state.undo.pop());state.marks=prev.marks;state.history=prev.history;state.gameNo=prev.gameNo;save()};
+const dlg=document.getElementById('confirmDialog');let action=null;
+function ask(title,body,fn){document.getElementById('dialogTitle').textContent=title;document.getElementById('dialogText').textContent=body;action=fn;dlg.showModal()}
+document.getElementById('cancelDialog').onclick=()=>dlg.close();
+document.getElementById('confirmDialogBtn').onclick=()=>{dlg.close();action?.()};
+document.getElementById('reset').onclick=()=>ask('Nulstil spillet?','Alle markeringer i det aktuelle spil slettes. Historikken bevares.',()=>{snapshot();state.marks={};save()});
+document.getElementById('newGame').onclick=()=>ask('Start nyt spil?','Det aktuelle spil nulstilles. Historikken bevares.',()=>{snapshot();state.marks={};save()});
+render();
+</script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.error)); }</script>
+</body></html>
