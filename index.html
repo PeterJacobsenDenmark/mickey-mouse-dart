@@ -78,16 +78,16 @@ td:first-child{width:43px;min-width:43px;font-size:16px;padding:2px 3px 2px 5px;
 
 
 .br-row td:first-child{background:#e8ddc8}
-.br-cell{width:100%;min-width:0;height:36px;padding:2px;background:#fffaf0;border:1.5px dashed #9c8c70;border-radius:6px;font-size:21px}
-.br-cell:disabled,.cell:disabled{opacity:.55;cursor:default}
+.br-value{width:100%;min-width:0;height:36px;padding:2px;background:#fffaf0;border:1.5px dashed #9c8c70;border-radius:6px;font-size:21px;display:flex;align-items:center;justify-content:center}
+.cell:disabled{opacity:.55;cursor:default}
 .current-cell{outline:2px solid #367653;outline-offset:1px}
 .active-player .name{color:#367653}
 .place{font-size:11px;color:#367653;line-height:1}
-@media(max-width:600px){.br-cell{height:27px;font-size:16px}.place{font-size:9px}.toolbar #nextPlayer{font-size:15px;padding:4px 8px}}
+@media(max-width:600px){.br-value{height:27px;font-size:16px}.place{font-size:9px}.toolbar #nextPlayer{font-size:15px;padding:4px 8px}}
 
 
 .winner-cell{background:#f3df9e!important;border-color:#b38a2d!important;box-shadow:inset 0 0 0 1px #d2a84d!important}
-.br-cell.winner-cell{background:#f3df9e!important;border-color:#b38a2d!important}
+.br-value.winner-cell{background:#f3df9e!important;border-color:#b38a2d!important}
 #placementsPanel .history-item{border-color:#b38a2d;background:#fff4d2}
 @media(max-width:600px){.playerhead button{display:inline-block}.playerhead button:after{content:'×';font-size:14px}}
 
@@ -131,7 +131,7 @@ const TARGETS=['20','19','18','17','16','15','14','13','12','11','10','TRIPLE','
 const TARGET_LABEL={TRIPLE:'T',DOUBLE:'D',BULL:'B'};
 const targetLabel=t=>TARGET_LABEL[t]||t;
 const KEY='mickeyMouseDart.v1';
-const fresh=()=>({players:['Peter','Yasmin','Balder'],marks:{},br:{},placements:{},history:[],undo:[],gameNo:1,round:1,roundPlayers:['Peter','Yasmin','Balder'],turnIndex:0});
+const fresh=()=>({players:['Peter','Yasmin','Balder'],marks:{},br:{},placements:{},history:[],undo:[],gameNo:1,round:1,roundPlayers:['Peter','Yasmin','Balder'],turnIndex:0,turnHits:0});
 let state;
 try{state=JSON.parse(localStorage.getItem(KEY))||fresh()}catch{state=fresh()}
 function normalize(){
@@ -143,6 +143,7 @@ function normalize(){
  state.roundPlayers=state.roundPlayers.filter(p=>state.players.includes(p));
  if(!state.roundPlayers.length)state.roundPlayers=state.players.filter(p=>!state.placements[p]);
  state.turnIndex=Math.max(0,Math.min(Number(state.turnIndex)||0,Math.max(0,state.roundPlayers.length-1)));
+ state.turnHits=Math.max(0,Math.min(3,Number(state.turnHits)||0));
 }
 normalize();
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
@@ -151,7 +152,7 @@ function total(p){return TARGETS.filter(t=>nmarks(p,t)===3).length}
 function isWinner(p){return TARGETS.every(t=>nmarks(p,t)===3)}
 function currentPlayer(){return state.roundPlayers[state.turnIndex]||null}
 function snapshot(){
- state.undo.push(JSON.stringify({players:state.players,marks:state.marks,br:state.br,placements:state.placements,history:state.history,gameNo:state.gameNo,round:state.round,roundPlayers:state.roundPlayers,turnIndex:state.turnIndex}));
+ state.undo.push(JSON.stringify({players:state.players,marks:state.marks,br:state.br,placements:state.placements,history:state.history,gameNo:state.gameNo,round:state.round,roundPlayers:state.roundPlayers,turnIndex:state.turnIndex,turnHits:state.turnHits}));
  if(state.undo.length>100)state.undo.shift();
 }
 function svgMark(n){if(n===0)return '';if(n===1)return `<svg viewBox="0 0 64 42"><path d="M12 34 Q27 22 49 6" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg>`;if(n===2)return `<svg viewBox="0 0 64 42"><path d="M12 6 Q28 21 51 35 M50 6 Q28 21 12 35" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg>`;return `<svg viewBox="0 0 64 42"><path d="M12 6 Q28 21 51 35 M50 6 Q28 21 12 35" fill="none" stroke="#367653" stroke-width="4" stroke-linecap="round"/><path d="M32 2 C45 1 57 9 57 21 C57 34 46 40 32 40 C17 40 6 32 7 20 C7 8 19 2 32 2Z" fill="none" stroke="#367653" stroke-width="3" stroke-linecap="round"/></svg>`}
@@ -180,9 +181,9 @@ function showFireworks(player){
 function render(){
  const table=document.getElementById('scoreTable'),active=currentPlayer(),finished=state.players.every(p=>state.placements[p]);
  table.innerHTML='<thead><tr><th>MÅL</th>'+state.players.map(p=>`<th><div class="playerhead ${p===active?'active-player':''}"><span class="name">${escapeHtml(p)}</span>${placementText(p)}<button data-remove="${escapeHtml(p)}" title="Fjern spiller">Fjern</button></div></th>`).join('')+'</tr></thead><tbody>'+
- TARGETS.map(t=>`<tr><td>${targetLabel(t)}</td>${state.players.map(p=>{let n=nmarks(p,t),disabled=p!==active||!!state.placements[p]||isWinner(p)||finished;return `<td><button class="cell ${n===3?'done':''} ${state.placements[p]||isWinner(p)?'winner-cell':''} ${p===active?'current-cell':''}" data-p="${escapeHtml(p)}" data-t="${t}" ${disabled?'disabled':''} aria-label="${escapeHtml(p)}, ${targetLabel(t)}, ${n} af 3 markeringer" title="${escapeHtml(p)} – ${targetLabel(t)}: ${n}/3">${svgMark(n)}</button></td>`}).join('')}</tr>`).join('')+
- '<tr class="br-row"><td>BR</td>'+state.players.map(p=>`<td><button class="br-cell ${state.placements[p]||isWinner(p)?'winner-cell':''} ${p===active?'current-cell':''}" data-br="${escapeHtml(p)}" ${p!==active||!!state.placements[p]||isWinner(p)||finished?'disabled':''} aria-label="${escapeHtml(p)}, BR ${state.br[p]||0}">${state.br[p]||0}</button></td>`).join('')+'</tr></tbody>';
- const status=finished?'🏆 Alle placeringer er fundet!':active?`Runde ${state.round} · Tur: ${active}`:'Klar til kamp!';
+ TARGETS.map(t=>`<tr><td>${targetLabel(t)}</td>${state.players.map(p=>{let n=nmarks(p,t),disabled=p!==active||!!state.placements[p]||isWinner(p)||finished||state.turnHits>=3||n>=3;return `<td><button class="cell ${n===3?'done':''} ${state.placements[p]||isWinner(p)?'winner-cell':''} ${p===active?'current-cell':''}" data-p="${escapeHtml(p)}" data-t="${t}" ${disabled?'disabled':''} aria-label="${escapeHtml(p)}, ${targetLabel(t)}, ${n} af 3 markeringer" title="${escapeHtml(p)} – ${targetLabel(t)}: ${n}/3">${svgMark(n)}</button></td>`}).join('')}</tr>`).join('')+
+ '<tr class="br-row"><td>BR</td>'+state.players.map(p=>`<td><div class="br-value ${state.placements[p]||isWinner(p)?'winner-cell':''} ${p===active?'current-cell':''}" aria-label="${escapeHtml(p)}, BR ${state.br[p]||0}">${state.br[p]||0}</div></td>`).join('')+'</tr></tbody>';
+ const status=finished?'🏆 Alle placeringer er fundet!':active?`Runde ${state.round} · Tur: ${active} · Pile: ${state.turnHits}/3`:'Klar til kamp!';
  document.getElementById('gameStatus').textContent=status;
  const next=document.getElementById('nextPlayer');next.disabled=finished||!active;
  next.textContent=finished?'Spillet afsluttet':'Næste spiller →';
@@ -209,7 +210,7 @@ function finishRound(){
  }
  state.round++;
  state.roundPlayers=state.players.filter(p=>!state.placements[p]);
- state.turnIndex=0;
+ state.turnIndex=0;state.turnHits=0;
 }
 document.getElementById('scoreTable').addEventListener('click',e=>{
  const remove=e.target.closest('[data-remove]');
@@ -221,24 +222,22 @@ document.getElementById('scoreTable').addEventListener('click',e=>{
   const oldCurrent=currentPlayer(),oldIndex=state.turnIndex;
   state.players=state.players.filter(x=>x!==p);delete state.marks[p];delete state.br[p];delete state.placements[p];
   state.roundPlayers=state.roundPlayers.filter(x=>x!==p);
-  if(oldCurrent===p)state.turnIndex=Math.min(oldIndex,Math.max(0,state.roundPlayers.length-1));
+  if(oldCurrent===p){state.turnIndex=Math.min(oldIndex,Math.max(0,state.roundPlayers.length-1));state.turnHits=0;}
   else if(state.roundPlayers.indexOf(oldCurrent)>=0)state.turnIndex=state.roundPlayers.indexOf(oldCurrent);
   if(!state.roundPlayers.length){state.roundPlayers=state.players.filter(x=>!state.placements[x]);state.turnIndex=0}
   save();return;
  }
- const br=e.target.closest('[data-br]');
- if(br){
-  const p=br.dataset.br;if(p!==currentPlayer()||state.placements[p]||isWinner(p))return;
-  snapshot();state.br[p]=(state.br[p]||0)+1;save();return;
- }
  const b=e.target.closest('[data-p]');if(!b)return;
  const p=b.dataset.p,t=b.dataset.t;
- if(p!==currentPlayer()||state.placements[p]||isWinner(p))return;
- snapshot();state.marks[p]??={};state.marks[p][t]=(nmarks(p,t)+1)%4;if(isWinner(p))showFireworks(p);save();
+ if(p!==currentPlayer()||state.placements[p]||isWinner(p)||state.turnHits>=3||nmarks(p,t)>=3)return;
+ snapshot();state.marks[p]??={};state.marks[p][t]=nmarks(p,t)+1;state.turnHits++;if(isWinner(p))showFireworks(p);save();
 });
 document.getElementById('nextPlayer').onclick=()=>{
  if(!currentPlayer()||state.players.every(p=>state.placements[p]))return;
  snapshot();
+ const player=currentPlayer();
+ if(player&&state.turnHits===0)state.br[player]=(state.br[player]||0)+1;
+ state.turnHits=0;
  if(state.turnIndex+1<state.roundPlayers.length)state.turnIndex++;
  else finishRound();
  save();
@@ -258,7 +257,7 @@ const dlg=document.getElementById('confirmDialog');let action=null;
 function ask(title,body,fn){document.getElementById('dialogTitle').textContent=title;document.getElementById('dialogText').textContent=body;action=fn;dlg.showModal()}
 document.getElementById('cancelDialog').onclick=()=>dlg.close();
 document.getElementById('confirmDialogBtn').onclick=()=>{dlg.close();action?.()};
-function resetGame(){state.marks={};state.br={};state.placements={};state.round=1;state.roundPlayers=[...state.players];state.turnIndex=0;save()}
+function resetGame(){state.marks={};state.br={};state.placements={};state.round=1;state.roundPlayers=[...state.players];state.turnIndex=0;state.turnHits=0;save()}
 document.getElementById('reset').onclick=()=>ask('Nulstil spillet?','Alle markeringer og BR-tællere i det aktuelle spil slettes. Historikken bevares.',()=>{snapshot();resetGame()});
 document.getElementById('newGame').onclick=()=>ask('Start nyt spil?','Det aktuelle spil nulstilles. Historikken bevares.',()=>{snapshot();resetGame()});
 render();
