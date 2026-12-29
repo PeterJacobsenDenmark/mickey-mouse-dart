@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-<title>Mickey Mouse – Dart</title>
+<title>Dart</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Kalam:wght@400;700&display=swap');
 :root{--ink:#29251f;--muted:#756b5a;--paper:#f5eedf;--line:#cfc2aa;--green:#367653;--red:#a64e3f}
@@ -80,15 +80,14 @@ td:first-child{width:43px;min-width:43px;font-size:16px;padding:2px 3px 2px 5px;
 </head>
 <body>
 <main class="app">
-<header><div><h1>Mickey Mouse</h1><div class="sub">DART · SCOREBOG</div></div><div class="logo">🎯</div></header>
+<div class="paper-note">Sæt kryds på din egen kolonne. Tre markeringer lukker et mål. Første spiller, der lukker alle mål, vinder.</div>
+<div class="table-wrap"><table id="scoreTable" aria-label="Mickey Mouse scoretavle"></table></div>
 <div class="toolbar">
   <button class="primary" id="newGame">＋ Nyt spil</button>
   <button id="undo">↶ Fortryd</button>
   <button class="danger" id="reset">Nulstil spil</button>
   <div class="status" id="gameStatus">Klar til kamp!</div>
 </div>
-<div class="paper-note">Sæt kryds på din egen kolonne. Tre markeringer lukker et mål. Første spiller, der lukker alle mål, vinder.</div>
-<div class="table-wrap"><table id="scoreTable" aria-label="Mickey Mouse scoretavle"></table></div>
 <div class="legend">
 <span><svg viewBox="0 0 64 42"><path d="M12 34 Q27 22 49 6" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg> 1 · Streg</span>
 <span><svg viewBox="0 0 64 42"><path d="M12 6 Q28 21 51 35 M50 6 Q28 21 12 35" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg> 2 · Kryds</span>
