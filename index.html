@@ -140,20 +140,20 @@ function snapshot(){
  state.undo.push(JSON.stringify({players:state.players,marks:state.marks,br:state.br,placements:state.placements,history:state.history,gameNo:state.gameNo,round:state.round,roundPlayers:state.roundPlayers,turnIndex:state.turnIndex}));
  if(state.undo.length>100)state.undo.shift();
 }
-function svgMark(n){if(n===0)return '';if(n===1)return \`<svg viewBox="0 0 64 42"><path d="M12 34 Q27 22 49 6" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg>\`;if(n===2)return \`<svg viewBox="0 0 64 42"><path d="M12 6 Q28 21 51 35 M50 6 Q28 21 12 35" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg>\`;return \`<svg viewBox="0 0 64 42"><path d="M12 6 Q28 21 51 35 M50 6 Q28 21 12 35" fill="none" stroke="#367653" stroke-width="4" stroke-linecap="round"/><path d="M32 2 C45 1 57 9 57 21 C57 34 46 40 32 40 C17 40 6 32 7 20 C7 8 19 2 32 2Z" fill="none" stroke="#367653" stroke-width="3" stroke-linecap="round"/></svg>\`}
-function placementText(p){return state.placements[p]?\`<small class="place">\${state.placements[p]}. plads</small>\`:''}
+function svgMark(n){if(n===0)return '';if(n===1)return `<svg viewBox="0 0 64 42"><path d="M12 34 Q27 22 49 6" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg>`;if(n===2)return `<svg viewBox="0 0 64 42"><path d="M12 6 Q28 21 51 35 M50 6 Q28 21 12 35" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg>`;return `<svg viewBox="0 0 64 42"><path d="M12 6 Q28 21 51 35 M50 6 Q28 21 12 35" fill="none" stroke="#367653" stroke-width="4" stroke-linecap="round"/><path d="M32 2 C45 1 57 9 57 21 C57 34 46 40 32 40 C17 40 6 32 7 20 C7 8 19 2 32 2Z" fill="none" stroke="#367653" stroke-width="3" stroke-linecap="round"/></svg>`}
+function placementText(p){return state.placements[p]?`<small class="place">${state.placements[p]}. plads</small>`:''}
 function render(){
  const table=document.getElementById('scoreTable'),active=currentPlayer(),finished=state.players.every(p=>state.placements[p]);
- table.innerHTML='<thead><tr><th>MÅL</th>'+state.players.map(p=>\`<th><div class="playerhead \${p===active?'active-player':''}"><span class="name">\${escapeHtml(p)}</span>\${placementText(p)}<button data-remove="\${escapeHtml(p)}" title="Fjern spiller">Fjern</button></div></th>\`).join('')+'</tr></thead><tbody>'+
- TARGETS.map(t=>\`<tr><td>\${targetLabel(t)}</td>\${state.players.map(p=>{let n=nmarks(p,t),disabled=p!==active||!!state.placements[p]||isWinner(p)||finished;return \`<td><button class="cell \${n===3?'done':''} \${p===active?'current-cell':''}" data-p="\${escapeHtml(p)}" data-t="\${t}" \${disabled?'disabled':''} aria-label="\${escapeHtml(p)}, \${targetLabel(t)}, \${n} af 3 markeringer" title="\${escapeHtml(p)} – \${targetLabel(t)}: \${n}/3">\${svgMark(n)}</button></td>\`}).join('')}</tr>\`).join('')+
- '<tr class="br-row"><td>BR</td>'+state.players.map(p=>\`<td><button class="br-cell \${p===active?'current-cell':''}" data-br="\${escapeHtml(p)}" \${p!==active||!!state.placements[p]||isWinner(p)||finished?'disabled':''} aria-label="\${escapeHtml(p)}, BR \${state.br[p]||0}">\${state.br[p]||0}</button></td>\`).join('')+'</tr></tbody>';
- const status=finished?'🏆 Alle placeringer er fundet!':active?\`Runde \${state.round} · Tur: \${active}\`:'Klar til kamp!';
+ table.innerHTML='<thead><tr><th>MÅL</th>'+state.players.map(p=>`<th><div class="playerhead ${p===active?'active-player':''}"><span class="name">${escapeHtml(p)}</span>${placementText(p)}<button data-remove="${escapeHtml(p)}" title="Fjern spiller">Fjern</button></div></th>`).join('')+'</tr></thead><tbody>'+
+ TARGETS.map(t=>`<tr><td>${targetLabel(t)}</td>${state.players.map(p=>{let n=nmarks(p,t),disabled=p!==active||!!state.placements[p]||isWinner(p)||finished;return `<td><button class="cell ${n===3?'done':''} ${p===active?'current-cell':''}" data-p="${escapeHtml(p)}" data-t="${t}" ${disabled?'disabled':''} aria-label="${escapeHtml(p)}, ${targetLabel(t)}, ${n} af 3 markeringer" title="${escapeHtml(p)} – ${targetLabel(t)}: ${n}/3">${svgMark(n)}</button></td>`}).join('')}</tr>`).join('')+
+ '<tr class="br-row"><td>BR</td>'+state.players.map(p=>`<td><button class="br-cell ${p===active?'current-cell':''}" data-br="${escapeHtml(p)}" ${p!==active||!!state.placements[p]||isWinner(p)||finished?'disabled':''} aria-label="${escapeHtml(p)}, BR ${state.br[p]||0}">${state.br[p]||0}</button></td>`).join('')+'</tr></tbody>';
+ const status=finished?'🏆 Alle placeringer er fundet!':active?`Runde ${state.round} · Tur: ${active}`:'Klar til kamp!';
  document.getElementById('gameStatus').textContent=status;
  const next=document.getElementById('nextPlayer');next.disabled=finished||!active;
  next.textContent=finished?'Spillet afsluttet':'Næste spiller →';
  document.getElementById('history').innerHTML=state.history.length?state.history.slice().reverse().map(h=>{
-  const result=h.placements?Object.entries(h.placements).sort((a,b)=>a[1]-b[1]).map(([p,n])=>\`\${n}. \${escapeHtml(p)}\`).join(' · '):\`\${escapeHtml(h.winner)} vandt\`;
-  return \`<div class="history-item"><div><strong>\${result}</strong><small>\${escapeHtml(h.date)} · Spil #\${h.no} · \${h.players.map(escapeHtml).join(', ')}</small></div><span>🏆</span></div>\`;
+  const result=h.placements?Object.entries(h.placements).sort((a,b)=>a[1]-b[1]).map(([p,n])=>`${n}. ${escapeHtml(p)}`).join(' · '):`${escapeHtml(h.winner)} vandt`;
+  return `<div class="history-item"><div><strong>${result}</strong><small>${escapeHtml(h.date)} · Spil #${h.no} · ${h.players.map(escapeHtml).join(', ')}</small></div><span>🏆</span></div>`;
  }).join(''):'<p class="empty">Afsluttede spil vises her.</p>';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -177,7 +177,7 @@ document.getElementById('scoreTable').addEventListener('click',e=>{
  if(remove){
   const p=remove.dataset.remove;
   if(state.players.length<2)return alert('Der skal være mindst to spillere.');
-  if(!confirm(\`Fjern \${p} fra spillet?\`))return;
+  if(!confirm(`Fjern ${p} fra spillet?`))return;
   snapshot();
   const oldCurrent=currentPlayer(),oldIndex=state.turnIndex;
   state.players=state.players.filter(x=>x!==p);delete state.marks[p];delete state.br[p];delete state.placements[p];
