@@ -76,6 +76,15 @@ td:first-child{width:43px;min-width:43px;font-size:16px;padding:2px 3px 2px 5px;
 }
 @media (max-width:600px) and (max-height:760px){.cell{height:27px}.cell svg{height:24px}.paper-note{display:none}}
 
+
+.br-row td:first-child{background:#e8ddc8}
+.br-cell{width:100%;min-width:0;height:36px;padding:2px;background:#fffaf0;border:1.5px dashed #9c8c70;border-radius:6px;font-size:21px}
+.br-cell:disabled,.cell:disabled{opacity:.55;cursor:default}
+.current-cell{outline:2px solid #367653;outline-offset:1px}
+.active-player .name{color:#367653}
+.place{font-size:11px;color:#367653;line-height:1}
+@media(max-width:600px){.br-cell{height:27px;font-size:16px}.place{font-size:9px}.toolbar #nextPlayer{font-size:15px;padding:4px 8px}}
+
 </style>
 </head>
 <body>
@@ -85,6 +94,7 @@ td:first-child{width:43px;min-width:43px;font-size:16px;padding:2px 3px 2px 5px;
   <button class="primary" id="newGame">＋ Nyt spil</button>
   <button id="undo">↶ Fortryd</button>
   <button class="danger" id="reset">Nulstil spil</button>
+  <button class="primary" id="nextPlayer">Næste spiller →</button>
   <div class="status" id="gameStatus">Klar til kamp!</div>
 </div>
 <div class="legend">
@@ -107,40 +117,111 @@ const TARGETS=['20','19','18','17','16','15','14','13','12','11','10','TRIPLE','
 const TARGET_LABEL={TRIPLE:'T',DOUBLE:'D',BULL:'B'};
 const targetLabel=t=>TARGET_LABEL[t]||t;
 const KEY='mickeyMouseDart.v1';
-const fresh=()=>({players:['Peter','Yasmin','Balder'],marks:{},history:[],undo:[],gameNo:1});
+const fresh=()=>({players:['Peter','Yasmin','Balder'],marks:{},br:{},placements:{},history:[],undo:[],gameNo:1,round:1,roundPlayers:['Peter','Yasmin','Balder'],turnIndex:0});
 let state;
 try{state=JSON.parse(localStorage.getItem(KEY))||fresh()}catch{state=fresh()}
+function normalize(){
+ state.players=Array.isArray(state.players)?state.players:['Peter','Yasmin','Balder'];
+ state.marks=state.marks||{};state.br=state.br||{};state.placements=state.placements||{};
+ state.history=state.history||[];state.undo=state.undo||[];state.gameNo=state.gameNo||1;
+ state.round=state.round||1;
+ if(!Array.isArray(state.roundPlayers)||!state.roundPlayers.length)state.roundPlayers=state.players.filter(p=>!state.placements[p]);
+ state.roundPlayers=state.roundPlayers.filter(p=>state.players.includes(p));
+ if(!state.roundPlayers.length)state.roundPlayers=state.players.filter(p=>!state.placements[p]);
+ state.turnIndex=Math.max(0,Math.min(Number(state.turnIndex)||0,Math.max(0,state.roundPlayers.length-1)));
+}
+normalize();
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
 function nmarks(p,t){return state.marks[p]?.[t]||0}
 function total(p){return TARGETS.filter(t=>nmarks(p,t)===3).length}
 function isWinner(p){return TARGETS.every(t=>nmarks(p,t)===3)}
-function snapshot(){state.undo.push(JSON.stringify({marks:state.marks,history:state.history,gameNo:state.gameNo}));if(state.undo.length>100)state.undo.shift()}
-function svgMark(n){if(n===0)return '';if(n===1)return `<svg viewBox="0 0 64 42"><path d="M12 34 Q27 22 49 6" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg>`;if(n===2)return `<svg viewBox="0 0 64 42"><path d="M12 6 Q28 21 51 35 M50 6 Q28 21 12 35" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg>`;return `<svg viewBox="0 0 64 42"><path d="M12 6 Q28 21 51 35 M50 6 Q28 21 12 35" fill="none" stroke="#367653" stroke-width="4" stroke-linecap="round"/><path d="M32 2 C45 1 57 9 57 21 C57 34 46 40 32 40 C17 40 6 32 7 20 C7 8 19 2 32 2Z" fill="none" stroke="#367653" stroke-width="3" stroke-linecap="round"/></svg>`}
+function currentPlayer(){return state.roundPlayers[state.turnIndex]||null}
+function snapshot(){
+ state.undo.push(JSON.stringify({players:state.players,marks:state.marks,br:state.br,placements:state.placements,history:state.history,gameNo:state.gameNo,round:state.round,roundPlayers:state.roundPlayers,turnIndex:state.turnIndex}));
+ if(state.undo.length>100)state.undo.shift();
+}
+function svgMark(n){if(n===0)return '';if(n===1)return \`<svg viewBox="0 0 64 42"><path d="M12 34 Q27 22 49 6" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg>\`;if(n===2)return \`<svg viewBox="0 0 64 42"><path d="M12 6 Q28 21 51 35 M50 6 Q28 21 12 35" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg>\`;return \`<svg viewBox="0 0 64 42"><path d="M12 6 Q28 21 51 35 M50 6 Q28 21 12 35" fill="none" stroke="#367653" stroke-width="4" stroke-linecap="round"/><path d="M32 2 C45 1 57 9 57 21 C57 34 46 40 32 40 C17 40 6 32 7 20 C7 8 19 2 32 2Z" fill="none" stroke="#367653" stroke-width="3" stroke-linecap="round"/></svg>\`}
+function placementText(p){return state.placements[p]?\`<small class="place">\${state.placements[p]}. plads</small>\`:''}
 function render(){
- const table=document.getElementById('scoreTable');
- table.innerHTML='<thead><tr><th>MÅL</th>'+state.players.map(p=>`<th><div class="playerhead"><span class="name">${escapeHtml(p)}</span><button data-remove="${escapeHtml(p)}" title="Fjern spiller">Fjern</button></div></th>`).join('')+'</tr></thead><tbody>'+
- TARGETS.map(t=>`<tr><td>${targetLabel(t)}</td>${state.players.map(p=>{let n=nmarks(p,t);return `<td><button class="cell ${n===3?'done':''}" data-p="${escapeHtml(p)}" data-t="${t}" aria-label="${escapeHtml(p)}, ${targetLabel(t)}, ${n} af 3 markeringer" title="${escapeHtml(p)} – ${targetLabel(t)}: ${n}/3">${svgMark(n)}</button></td>`}).join('')}</tr>`).join('')+'</tbody>';
- document.getElementById('gameStatus').textContent=state.players.filter(isWinner).length?`🏆 ${state.players.find(isWinner)} har vundet!`:state.players.map(p=>`${p}: ${total(p)}/13`).join(' · ');
- document.getElementById('history').innerHTML=state.history.length?state.history.slice().reverse().map(h=>`<div class="history-item"><div><strong>${escapeHtml(h.winner)} vandt!</strong><small>${escapeHtml(h.date)} · Spil #${h.no} · ${h.players.map(escapeHtml).join(', ')}</small></div><span>🏆</span></div>`).join(''):'<p class="empty">Afsluttede spil vises her.</p>';
+ const table=document.getElementById('scoreTable'),active=currentPlayer(),finished=state.players.every(p=>state.placements[p]);
+ table.innerHTML='<thead><tr><th>MÅL</th>'+state.players.map(p=>\`<th><div class="playerhead \${p===active?'active-player':''}"><span class="name">\${escapeHtml(p)}</span>\${placementText(p)}<button data-remove="\${escapeHtml(p)}" title="Fjern spiller">Fjern</button></div></th>\`).join('')+'</tr></thead><tbody>'+
+ TARGETS.map(t=>\`<tr><td>\${targetLabel(t)}</td>\${state.players.map(p=>{let n=nmarks(p,t),disabled=p!==active||!!state.placements[p]||finished;return \`<td><button class="cell \${n===3?'done':''} \${p===active?'current-cell':''}" data-p="\${escapeHtml(p)}" data-t="\${t}" \${disabled?'disabled':''} aria-label="\${escapeHtml(p)}, \${targetLabel(t)}, \${n} af 3 markeringer" title="\${escapeHtml(p)} – \${targetLabel(t)}: \${n}/3">\${svgMark(n)}</button></td>\`}).join('')}</tr>\`).join('')+
+ '<tr class="br-row"><td>BR</td>'+state.players.map(p=>\`<td><button class="br-cell \${p===active?'current-cell':''}" data-br="\${escapeHtml(p)}" \${p!==active||!!state.placements[p]||finished?'disabled':''} aria-label="\${escapeHtml(p)}, BR \${state.br[p]||0}">\${state.br[p]||0}</button></td>\`).join('')+'</tr></tbody>';
+ const status=finished?'🏆 Alle placeringer er fundet!':active?\`Runde \${state.round} · Tur: \${active}\`:'Klar til kamp!';
+ document.getElementById('gameStatus').textContent=status;
+ const next=document.getElementById('nextPlayer');next.disabled=finished||!active;
+ next.textContent=finished?'Spillet afsluttet':'Næste spiller →';
+ document.getElementById('history').innerHTML=state.history.length?state.history.slice().reverse().map(h=>{
+  const result=h.placements?Object.entries(h.placements).sort((a,b)=>a[1]-b[1]).map(([p,n])=>\`\${n}. \${escapeHtml(p)}\`).join(' · '):\`\${escapeHtml(h.winner)} vandt\`;
+  return \`<div class="history-item"><div><strong>\${result}</strong><small>\${escapeHtml(h.date)} · Spil #\${h.no} · \${h.players.map(escapeHtml).join(', ')}</small></div><span>🏆</span></div>\`;
+ }).join(''):'<p class="empty">Afsluttede spil vises her.</p>';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function finishRound(){
+ const newWinners=state.roundPlayers.filter(p=>!state.placements[p]&&isWinner(p));
+ if(newWinners.length){
+  const place=Object.keys(state.placements).length+1;
+  newWinners.forEach(p=>state.placements[p]=place);
+ }
+ if(state.players.every(p=>state.placements[p])){
+  state.history.push({placements:{...state.placements},date:new Date().toLocaleString('da-DK'),no:state.gameNo,players:[...state.players]});
+  state.gameNo++;
+  return;
+ }
+ state.round++;
+ state.roundPlayers=state.players.filter(p=>!state.placements[p]);
+ state.turnIndex=0;
+}
 document.getElementById('scoreTable').addEventListener('click',e=>{
- const remove=e.target.closest('[data-remove]');if(remove){const p=remove.dataset.remove;if(state.players.length<2)return alert('Der skal være mindst to spillere.');if(!confirm(`Fjern ${p} fra spillet?`))return;snapshot();state.players=state.players.filter(x=>x!==p);delete state.marks[p];save();return}
- const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p,t=b.dataset.t;
- if(isWinner(p))return;
- snapshot();state.marks[p]??={};state.marks[p][t]=(nmarks(p,t)+1)%4;
- if(isWinner(p)){const h={winner:p,date:new Date().toLocaleString('da-DK'),no:state.gameNo,players:[...state.players]};state.history.push(h);state.gameNo++;alert(`Tillykke ${p}! Du har lukket alle 13 mål og vundet!`)}
- save();
+ const remove=e.target.closest('[data-remove]');
+ if(remove){
+  const p=remove.dataset.remove;
+  if(state.players.length<2)return alert('Der skal være mindst to spillere.');
+  if(!confirm(\`Fjern \${p} fra spillet?\`))return;
+  snapshot();
+  const oldCurrent=currentPlayer(),oldIndex=state.turnIndex;
+  state.players=state.players.filter(x=>x!==p);delete state.marks[p];delete state.br[p];delete state.placements[p];
+  state.roundPlayers=state.roundPlayers.filter(x=>x!==p);
+  if(oldCurrent===p)state.turnIndex=Math.min(oldIndex,Math.max(0,state.roundPlayers.length-1));
+  else if(state.roundPlayers.indexOf(oldCurrent)>=0)state.turnIndex=state.roundPlayers.indexOf(oldCurrent);
+  if(!state.roundPlayers.length){state.roundPlayers=state.players.filter(x=>!state.placements[x]);state.turnIndex=0}
+  save();return;
+ }
+ const br=e.target.closest('[data-br]');
+ if(br){
+  const p=br.dataset.br;if(p!==currentPlayer()||state.placements[p])return;
+  snapshot();state.br[p]=(state.br[p]||0)+1;save();return;
+ }
+ const b=e.target.closest('[data-p]');if(!b)return;
+ const p=b.dataset.p,t=b.dataset.t;
+ if(p!==currentPlayer()||state.placements[p])return;
+ snapshot();state.marks[p]??={};state.marks[p][t]=(nmarks(p,t)+1)%4;save();
 });
-document.getElementById('addPlayer').onclick=()=>{const input=document.getElementById('playerName'),p=input.value.trim();if(!p)return;if(state.players.some(x=>x.toLowerCase()===p.toLowerCase()))return alert('Spilleren er allerede med.');snapshot();state.players.push(p);input.value='';save()};
+document.getElementById('nextPlayer').onclick=()=>{
+ if(!currentPlayer()||state.players.every(p=>state.placements[p]))return;
+ snapshot();
+ if(state.turnIndex+1<state.roundPlayers.length)state.turnIndex++;
+ else finishRound();
+ save();
+};
+document.getElementById('addPlayer').onclick=()=>{
+ const input=document.getElementById('playerName'),p=input.value.trim();if(!p)return;
+ if(state.players.some(x=>x.toLowerCase()===p.toLowerCase()))return alert('Spilleren er allerede med.');
+ snapshot();state.players.push(p);state.roundPlayers.push(p);input.value='';save();
+};
 document.getElementById('playerName').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('addPlayer').click()});
-document.getElementById('undo').onclick=()=>{if(!state.undo.length)return alert('Der er ikke noget at fortryde.');const prev=JSON.parse(state.undo.pop());state.marks=prev.marks;state.history=prev.history;state.gameNo=prev.gameNo;save()};
+document.getElementById('undo').onclick=()=>{
+ if(!state.undo.length)return alert('Der er ikke noget at fortryde.');
+ const prev=JSON.parse(state.undo.pop());
+ Object.assign(state,prev);normalize();save();
+};
 const dlg=document.getElementById('confirmDialog');let action=null;
 function ask(title,body,fn){document.getElementById('dialogTitle').textContent=title;document.getElementById('dialogText').textContent=body;action=fn;dlg.showModal()}
 document.getElementById('cancelDialog').onclick=()=>dlg.close();
 document.getElementById('confirmDialogBtn').onclick=()=>{dlg.close();action?.()};
-document.getElementById('reset').onclick=()=>ask('Nulstil spillet?','Alle markeringer i det aktuelle spil slettes. Historikken bevares.',()=>{snapshot();state.marks={};save()});
-document.getElementById('newGame').onclick=()=>ask('Start nyt spil?','Det aktuelle spil nulstilles. Historikken bevares.',()=>{snapshot();state.marks={};save()});
+function resetGame(){state.marks={};state.br={};state.placements={};state.round=1;state.roundPlayers=[...state.players];state.turnIndex=0;state.undo=[];save()}
+document.getElementById('reset').onclick=()=>ask('Nulstil spillet?','Alle markeringer og BR-tællere i det aktuelle spil slettes. Historikken bevares.',()=>{snapshot();resetGame()});
+document.getElementById('newGame').onclick=()=>ask('Start nyt spil?','Det aktuelle spil nulstilles. Historikken bevares.',()=>{snapshot();resetGame()});
 render();
 </script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.error)); }</script>
