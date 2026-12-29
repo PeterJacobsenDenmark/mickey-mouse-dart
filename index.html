@@ -58,6 +58,24 @@ dialog{border:2px solid var(--ink);border-radius:12px;background:var(--paper);ma
 dialog::backdrop{background:#2b261f88}
 .dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 @media(max-width:600px){body{padding:0}.app{padding:15px 10px;min-height:100vh;border:0}.app:before{inset:4px}.status{width:100%;margin-left:0}.toolbar{margin:12px 0}button{font-size:18px}.paper-note{font-size:16px}}
+
+/* Galaxy S25 portrait: compact scorecard, all targets visible together */
+@media (max-width:600px){
+body{padding:0}.app{width:100%;max-width:none;min-height:100svh;padding:9px 7px 12px;box-shadow:none;border:0}.app:before{inset:3px}
+header{padding-bottom:5px}h1{font-size:30px;line-height:1.05}.sub{font-size:10px;letter-spacing:1.4px}.logo{font-size:27px}
+.toolbar{gap:5px;margin:7px 0 5px}.toolbar button{font-size:15px;padding:4px 8px;border-width:1.5px}
+.status{width:100%;margin:0;font-size:12px;line-height:1.1}.paper-note{font-size:13px;line-height:1.12;padding:5px 7px;margin:5px 0 4px;border-left-width:3px}
+.table-wrap{overflow:visible;padding:0}table{width:100%;min-width:0;table-layout:fixed;border-spacing:2px 2px}
+th,td{padding:1px;min-width:0}th{font-size:13px}th:first-child{width:43px;min-width:43px}
+td:first-child{width:43px;min-width:43px;font-size:16px;padding:2px 3px 2px 5px;line-height:1}
+.playerhead{gap:1px}.playerhead .name{font-size:clamp(10px,3vw,13px);line-height:1.05;max-width:100%;overflow-wrap:anywhere}.playerhead button{display:none}
+.cell{min-width:0;height:clamp(29px,5.2svh,39px);padding:0;border-width:1px;border-radius:5px;box-shadow:1px 1px 0 #d5c9b5}.cell svg{width:min(100%,37px);height:27px}
+.legend{gap:7px;margin:4px 0 0;font-size:12px;line-height:1}.legend svg{width:20px;height:18px}
+.panel{margin-top:12px;padding-top:8px}.panel h2{font-size:20px;margin-bottom:5px}.addrow input{font-size:16px;padding:5px 7px}.addrow button{font-size:16px;padding:5px 8px}
+.history-item{padding:6px 8px;margin:5px 0}footer{margin-top:12px}
+}
+@media (max-width:600px) and (max-height:760px){.cell{height:27px}.cell svg{height:24px}.paper-note{display:none}}
+
 </style>
 </head>
 <body>
