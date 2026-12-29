@@ -68,7 +68,7 @@ header{padding-bottom:5px}h1{font-size:30px;line-height:1.05}.sub{font-size:10px
 .table-wrap{overflow:visible;padding:0}table{width:100%;min-width:0;table-layout:fixed;border-spacing:2px 2px}
 th,td{padding:1px;min-width:0}th{font-size:13px}th:first-child{width:43px;min-width:43px}
 td:first-child{width:43px;min-width:43px;font-size:16px;padding:2px 3px 2px 5px;line-height:1}
-.playerhead{gap:1px}.playerhead .name{font-size:clamp(10px,3vw,13px);line-height:1.05;max-width:100%;overflow-wrap:anywhere}.playerhead button{display:none}
+.playerhead{gap:1px}.playerhead .name{font-size:clamp(10px,3vw,13px);line-height:1.05;max-width:100%;overflow-wrap:anywhere}.playerhead button{display:inline-block;font-size:0;line-height:13px;width:18px;height:16px;padding:0;border-width:1px;box-shadow:none}.playerhead button:after{content:'×';font-size:14px}
 .cell{min-width:0;height:clamp(29px,5.2svh,39px);padding:0;border-width:1px;border-radius:5px;box-shadow:1px 1px 0 #d5c9b5}.cell svg{width:min(100%,37px);height:27px}
 .legend{gap:7px;margin:4px 0 0;font-size:12px;line-height:1}.legend svg{width:20px;height:18px}
 .panel{margin-top:12px;padding-top:8px}.panel h2{font-size:20px;margin-bottom:5px}.addrow input{font-size:16px;padding:5px 7px}.addrow button{font-size:16px;padding:5px 8px}
@@ -84,6 +84,12 @@ td:first-child{width:43px;min-width:43px;font-size:16px;padding:2px 3px 2px 5px;
 .active-player .name{color:#367653}
 .place{font-size:11px;color:#367653;line-height:1}
 @media(max-width:600px){.br-cell{height:27px;font-size:16px}.place{font-size:9px}.toolbar #nextPlayer{font-size:15px;padding:4px 8px}}
+
+
+.winner-cell{background:#f3df9e!important;border-color:#b38a2d!important;box-shadow:inset 0 0 0 1px #d2a84d!important}
+.br-cell.winner-cell{background:#f3df9e!important;border-color:#b38a2d!important}
+#placementsPanel .history-item{border-color:#b38a2d;background:#fff4d2}
+@media(max-width:600px){.playerhead button{display:inline-block}.playerhead button:after{content:'×';font-size:14px}}
 
 </style>
 </head>
@@ -109,6 +115,7 @@ td:first-child{width:43px;min-width:43px;font-size:16px;padding:2px 3px 2px 5px;
 <section class="panel">
 <h2>Spilhistorik</h2><div id="history"><p class="empty">Afsluttede spil vises her.</p></div>
 </section>
+<section class="panel" id="placementsPanel" hidden><h2>Placeringer</h2><div id="placementList"></div></section>
 <footer>Gemmes automatisk på denne enhed · Mickey Mouse Dart</footer>
 </main>
 <dialog id="confirmDialog"><h2 id="dialogTitle">Er du sikker?</h2><p id="dialogText"></p><div class="dialog-actions"><button id="cancelDialog">Annuller</button><button class="danger" id="confirmDialogBtn">Bekræft</button></div></dialog>
@@ -145,8 +152,8 @@ function placementText(p){return state.placements[p]?`<small class="place">${sta
 function render(){
  const table=document.getElementById('scoreTable'),active=currentPlayer(),finished=state.players.every(p=>state.placements[p]);
  table.innerHTML='<thead><tr><th>MÅL</th>'+state.players.map(p=>`<th><div class="playerhead ${p===active?'active-player':''}"><span class="name">${escapeHtml(p)}</span>${placementText(p)}<button data-remove="${escapeHtml(p)}" title="Fjern spiller">Fjern</button></div></th>`).join('')+'</tr></thead><tbody>'+
- TARGETS.map(t=>`<tr><td>${targetLabel(t)}</td>${state.players.map(p=>{let n=nmarks(p,t),disabled=p!==active||!!state.placements[p]||isWinner(p)||finished;return `<td><button class="cell ${n===3?'done':''} ${p===active?'current-cell':''}" data-p="${escapeHtml(p)}" data-t="${t}" ${disabled?'disabled':''} aria-label="${escapeHtml(p)}, ${targetLabel(t)}, ${n} af 3 markeringer" title="${escapeHtml(p)} – ${targetLabel(t)}: ${n}/3">${svgMark(n)}</button></td>`}).join('')}</tr>`).join('')+
- '<tr class="br-row"><td>BR</td>'+state.players.map(p=>`<td><button class="br-cell ${p===active?'current-cell':''}" data-br="${escapeHtml(p)}" ${p!==active||!!state.placements[p]||isWinner(p)||finished?'disabled':''} aria-label="${escapeHtml(p)}, BR ${state.br[p]||0}">${state.br[p]||0}</button></td>`).join('')+'</tr></tbody>';
+ TARGETS.map(t=>`<tr><td>${targetLabel(t)}</td>${state.players.map(p=>{let n=nmarks(p,t),disabled=p!==active||!!state.placements[p]||isWinner(p)||finished;return `<td><button class="cell ${n===3?'done':''} ${state.placements[p]||isWinner(p)?'winner-cell':''} ${p===active?'current-cell':''}" data-p="${escapeHtml(p)}" data-t="${t}" ${disabled?'disabled':''} aria-label="${escapeHtml(p)}, ${targetLabel(t)}, ${n} af 3 markeringer" title="${escapeHtml(p)} – ${targetLabel(t)}: ${n}/3">${svgMark(n)}</button></td>`}).join('')}</tr>`).join('')+
+ '<tr class="br-row"><td>BR</td>'+state.players.map(p=>`<td><button class="br-cell ${state.placements[p]||isWinner(p)?'winner-cell':''} ${p===active?'current-cell':''}" data-br="${escapeHtml(p)}" ${p!==active||!!state.placements[p]||isWinner(p)||finished?'disabled':''} aria-label="${escapeHtml(p)}, BR ${state.br[p]||0}">${state.br[p]||0}</button></td>`).join('')+'</tr></tbody>';
  const status=finished?'🏆 Alle placeringer er fundet!':active?`Runde ${state.round} · Tur: ${active}`:'Klar til kamp!';
  document.getElementById('gameStatus').textContent=status;
  const next=document.getElementById('nextPlayer');next.disabled=finished||!active;
@@ -155,6 +162,10 @@ function render(){
   const result=h.placements?Object.entries(h.placements).sort((a,b)=>a[1]-b[1]).map(([p,n])=>`${n}. ${escapeHtml(p)}`).join(' · '):`${escapeHtml(h.winner)} vandt`;
   return `<div class="history-item"><div><strong>${result}</strong><small>${escapeHtml(h.date)} · Spil #${h.no} · ${h.players.map(escapeHtml).join(', ')}</small></div><span>🏆</span></div>`;
  }).join(''):'<p class="empty">Afsluttede spil vises her.</p>';
+ const placementPanel=document.getElementById('placementsPanel');
+ const placed=Object.entries(state.placements).sort((a,b)=>a[1]-b[1]);
+ placementPanel.hidden=placed.length===0;
+ document.getElementById('placementList').innerHTML=placed.length?placed.map(([p,n])=>`<div class="history-item"><strong>${n}. plads</strong><span>${escapeHtml(p)}</span></div>`).join(''):'';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function finishRound(){
