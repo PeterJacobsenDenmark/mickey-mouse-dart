@@ -104,7 +104,9 @@ td:first-child{width:43px;min-width:43px;font-size:16px;padding:2px 3px 2px 5px;
 </main>
 <dialog id="confirmDialog"><h2 id="dialogTitle">Er du sikker?</h2><p id="dialogText"></p><div class="dialog-actions"><button id="cancelDialog">Annuller</button><button class="danger" id="confirmDialogBtn">Bekræft</button></div></dialog>
 <script>
-const TARGETS=['20','19','18','17','16','15','14','13','12','11','TRIPLE','DOUBLE','BULL'];
+const TARGETS=['20','19','18','17','16','15','14','13','12','11','10','TRIPLE','DOUBLE','BULL'];
+const TARGET_LABEL={TRIPLE:'T',DOUBLE:'D',BULL:'B'};
+const targetLabel=t=>TARGET_LABEL[t]||t;
 const KEY='mickeyMouseDart.v1';
 const fresh=()=>({players:['Peter','Yasmin','Balder'],marks:{},history:[],undo:[],gameNo:1});
 let state;
@@ -118,7 +120,7 @@ function svgMark(n){if(n===0)return '';if(n===1)return `<svg viewBox="0 0 64 42"
 function render(){
  const table=document.getElementById('scoreTable');
  table.innerHTML='<thead><tr><th>MÅL</th>'+state.players.map(p=>`<th><div class="playerhead"><span class="name">${escapeHtml(p)}</span><button data-remove="${escapeHtml(p)}" title="Fjern spiller">Fjern</button></div></th>`).join('')+'</tr></thead><tbody>'+
- TARGETS.map(t=>`<tr><td>${t}</td>${state.players.map(p=>{let n=nmarks(p,t);return `<td><button class="cell ${n===3?'done':''}" data-p="${escapeHtml(p)}" data-t="${t}" aria-label="${escapeHtml(p)}, ${t}, ${n} af 3 markeringer" title="${escapeHtml(p)} – ${t}: ${n}/3">${svgMark(n)}</button></td>`}).join('')}</tr>`).join('')+'</tbody>';
+ TARGETS.map(t=>`<tr><td>${targetLabel(t)}</td>${state.players.map(p=>{let n=nmarks(p,t);return `<td><button class="cell ${n===3?'done':''}" data-p="${escapeHtml(p)}" data-t="${t}" aria-label="${escapeHtml(p)}, ${targetLabel(t)}, ${n} af 3 markeringer" title="${escapeHtml(p)} – ${targetLabel(t)}: ${n}/3">${svgMark(n)}</button></td>`}).join('')}</tr>`).join('')+'</tbody>';
  document.getElementById('gameStatus').textContent=state.players.filter(isWinner).length?`🏆 ${state.players.find(isWinner)} har vundet!`:state.players.map(p=>`${p}: ${total(p)}/13`).join(' · ');
  document.getElementById('history').innerHTML=state.history.length?state.history.slice().reverse().map(h=>`<div class="history-item"><div><strong>${escapeHtml(h.winner)} vandt!</strong><small>${escapeHtml(h.date)} · Spil #${h.no} · ${h.players.map(escapeHtml).join(', ')}</small></div><span>🏆</span></div>`).join(''):'<p class="empty">Afsluttede spil vises her.</p>';
 }
