@@ -95,7 +95,7 @@ td:first-child{width:43px;min-width:43px;font-size:16px;padding:2px 3px 2px 5px;
 /* Small celebration when a player closes the final target */
 .fireworks-layer{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
 .firework-burst{position:absolute;left:50%;top:32%;width:1px;height:1px}
-.firework-burst .spark{position:absolute;left:0;top:0;width:7px;height:7px;border-radius:50%;background:var(--spark);box-shadow:0 0 7px var(--spark);animation:firework-pop 850ms cubic-bezier(.12,.65,.25,1) forwards}
+.firework-burst .spark{position:absolute;left:0;top:0;width:7px;height:7px;border-radius:50%;background:var(--spark);box-shadow:0 0 7px var(--spark);animation:firework-pop 5000ms cubic-bezier(.12,.65,.25,1) forwards}
 @keyframes firework-pop{0%{opacity:1;transform:translate(0,0) scale(.5)}75%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.15)}}
 @media(prefers-reduced-motion:reduce){.firework-burst .spark{animation:none;opacity:0}}
 </style>
@@ -174,7 +174,7 @@ function showFireworks(player){
   }
   layer.appendChild(group);
  });
- window.setTimeout(()=>layer.remove(),1500);
+ window.setTimeout(()=>layer.remove(),5000);
 }
 
 function render(){
