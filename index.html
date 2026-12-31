@@ -162,7 +162,7 @@ function snapshot(){
 function svgMark(n,added=0){
  if(!n)return '';
  const old=Math.max(0,n-added);
- const first=old>=1?'#29251f':'#c62828',second=old>=2?'#29251f':'#c62828',ring=old>=3?'#367653':'#c62828';
+ const first=old>=1?'#29251f':'#c62828',second=old>=2?'#29251f':'#c62828',ring=old>=3?'#29251f':'#c62828';
  let paths='';
  if(n>=1)paths+='<path d="M12 34 Q27 22 49 6" fill="none" stroke="'+first+'" stroke-width="4" stroke-linecap="round"/>';
  if(n>=2)paths+='<path d="M12 6 Q28 21 51 35" fill="none" stroke="'+second+'" stroke-width="4" stroke-linecap="round"/>';
