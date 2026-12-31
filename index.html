@@ -165,7 +165,7 @@ function svgMark(n,added=0){
  const first=old>=1?'#29251f':'#c62828',second=old>=2?'#29251f':'#c62828',ring=old>=3?'#367653':'#c62828';
  let paths='';
  if(n>=1)paths+='<path d="M12 34 Q27 22 49 6" fill="none" stroke="'+first+'" stroke-width="4" stroke-linecap="round"/>';
- if(n>=2)paths+='<path d="M50 6 Q28 21 12 35" fill="none" stroke="'+second+'" stroke-width="4" stroke-linecap="round"/>';
+ if(n>=2)paths+='<path d="M12 6 Q28 21 51 35" fill="none" stroke="'+second+'" stroke-width="4" stroke-linecap="round"/>';
  if(n>=3)paths+='<path d="M32 2 C45 1 57 9 57 21 C57 34 46 40 32 40 C17 40 6 32 7 20 C7 8 19 2 32 2Z" fill="none" stroke="'+ring+'" stroke-width="3" stroke-linecap="round"/>';
  return '<svg viewBox="0 0 64 42">'+paths+'</svg>';
 }
