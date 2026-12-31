@@ -20,6 +20,14 @@ h1{font:700 clamp(30px,6vw,48px) 'Kalam',cursive;margin:0;letter-spacing:-1px;tr
 .sub{font-size:15px;color:var(--muted);letter-spacing:2px}
 .logo{font-size:40px;transform:rotate(9deg)}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0;align-items:center}
+.action-toolbar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px}
+.action-toolbar button{white-space:nowrap;flex:0 1 auto}
+.game-status{width:100%;margin:0 0 6px;text-align:center}
+@media(max-width:600px){
+.action-toolbar{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:4px;width:100%}
+.action-toolbar button{flex:0 1 auto;min-width:0;font-size:clamp(12px,3.4vw,15px);padding:4px 5px;white-space:nowrap}
+.game-status{width:100%;margin:0 0 5px;font-size:12px;text-align:center}
+}
 button{font:20px 'Patrick Hand',sans-serif;border:2px solid var(--ink);border-radius:8px 11px 7px 10px;background:#fffaf0;color:var(--ink);padding:7px 14px;cursor:pointer;box-shadow:2px 2px 0 #b9aa90;transition:.12s}
 button:hover{transform:translateY(-1px);background:#fff}
 button:active{transform:translate(1px,1px);box-shadow:none}
@@ -103,12 +111,12 @@ td:first-child{width:43px;min-width:43px;font-size:16px;padding:2px 3px 2px 5px;
 <body>
 <main class="app">
 <div class="table-wrap"><table id="scoreTable" aria-label="Mickey Mouse scoretavle"></table></div>
-<div class="toolbar">
-  <button class="danger" id="finishGame">Afslut spil</button>
+<div class="toolbar action-toolbar">
   <button id="undo">↶ Fortryd</button>
-  <div class="status" id="gameStatus">Klar til kamp!</div>
+  <button class="danger" id="finishGame">Afslut spil</button>
   <button class="primary" id="nextPlayer">Næste spiller →</button>
 </div>
+<div class="status game-status" id="gameStatus">Klar til kamp!</div>
 <div class="toolbar secondary-toolbar">
   <button class="primary" id="newGame">＋ Nyt spil</button>
 </div>
