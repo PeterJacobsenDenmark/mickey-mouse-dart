@@ -98,7 +98,7 @@ td:first-child{width:43px;min-width:43px;font-size:16px;padding:2px 3px 2px 5px;
 .firework-burst .spark{position:absolute;left:0;top:0;width:7px;height:7px;border-radius:50%;background:var(--spark);box-shadow:0 0 7px var(--spark);animation:firework-pop 5000ms cubic-bezier(.12,.65,.25,1) forwards}
 @keyframes firework-pop{0%{opacity:1;transform:translate(0,0) scale(.5)}75%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.15)}}
 @media(prefers-reduced-motion:reduce){.firework-burst .spark{animation:none;opacity:0}}
-.secondary-toolbar{margin-top:-12px}@media(max-width:600px){.toolbar #finishGame{margin-right:auto}.toolbar #nextPlayer{margin-left:auto}.secondary-toolbar{margin-top:-5px}}</style>
+.secondary-toolbar{margin-top:-12px}@media(max-width:600px){.toolbar #finishGame{margin-right:auto}.toolbar #nextPlayer{margin-left:auto}.secondary-toolbar{margin-top:-5px}}.score-panel{margin:4px 0 12px}.score-panel h2{font-size:22px;margin:0 0 5px}.score-board{display:flex;gap:7px;flex-wrap:wrap}.score-chip{display:flex;gap:9px;align-items:center;border:1px dashed #b9aa90;background:#fff9ed;border-radius:7px;padding:5px 9px;font-size:16px}.score-chip span{color:var(--muted)}.score-chip.leader{border-color:#b38a2d;background:#fff1c8}@media(max-width:600px){.score-chip{font-size:13px;padding:4px 6px;gap:5px}}</style>
 </head>
 <body>
 <main class="app">
@@ -112,6 +112,7 @@ td:first-child{width:43px;min-width:43px;font-size:16px;padding:2px 3px 2px 5px;
 <div class="toolbar secondary-toolbar">
   <button class="primary" id="newGame">＋ Nyt spil</button>
 </div>
+<section class="score-panel"><h2>Føring</h2><div id="scoreBoard" class="score-board"></div></section>
 <div class="legend">
 <span><svg viewBox="0 0 64 42"><path d="M12 34 Q27 22 49 6" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg> 1 · Streg</span>
 <span><svg viewBox="0 0 64 42"><path d="M12 6 Q28 21 51 35 M50 6 Q28 21 12 35" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg> 2 · Kryds</span>
@@ -151,6 +152,7 @@ normalize();
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
 function nmarks(p,t){return state.marks[p]?.[t]||0}
 function total(p){return TARGETS.filter(t=>nmarks(p,t)===3).length}
+function totalHits(p){return TARGETS.reduce((sum,t)=>sum+nmarks(p,t),0)}
 function isWinner(p){return TARGETS.every(t=>nmarks(p,t)===3)}
 function currentPlayer(){return state.roundPlayers[state.turnIndex]||null}
 function snapshot(){
@@ -203,8 +205,10 @@ function render(){
  next.textContent=finished?'Spillet afsluttet':'Næste spiller →';
  document.getElementById('history').innerHTML=state.history.length?state.history.slice().reverse().map(h=>{
   const result=h.placements?Object.entries(h.placements).sort((a,b)=>a[1]-b[1]).map(([p,n])=>`${n}. ${escapeHtml(p)}`).join(' · '):`${escapeHtml(h.winner)} vandt`;
-  return `<div class="history-item"><div><strong>${result}</strong><small>${escapeHtml(h.date)} · Spil #${h.no} · ${h.players.map(escapeHtml).join(', ')}</small></div><span>🏆</span></div>`;
+  return `<div class="history-item"><div><strong>${result}</strong><small>${escapeHtml(h.date)} · Spil #${h.no} · Runde ${h.round||'?'} · ${h.players.map(escapeHtml).join(', ')}</small></div><span>🏆</span></div>`;
  }).join(''):'<p class="empty">Afsluttede spil vises her.</p>';
+ const leaders=state.players.map(p=>({p,score:totalHits(p)})).sort((a,b)=>b.score-a.score);
+ document.getElementById('scoreBoard').innerHTML=leaders.map((x,i)=>`<div class="score-chip ${i===0?'leader':''}"><strong>${i===0?'🥇 ':''}${escapeHtml(x.p)}</strong><span>${x.score} træffere</span></div>`).join('');
  const placementPanel=document.getElementById('placementsPanel');
  const placed=Object.entries(state.placements).sort((a,b)=>a[1]-b[1]);
  placementPanel.hidden=placed.length===0;
@@ -218,7 +222,7 @@ function finishRound(){
   newWinners.forEach(p=>state.placements[p]=place);
  }
  if(state.players.every(p=>state.placements[p])){
-  state.history.push({placements:{...state.placements},date:new Date().toLocaleString('da-DK'),no:state.gameNo,players:[...state.players]});
+  state.history.push({placements:{...state.placements},date:new Date().toLocaleString('da-DK'),no:state.gameNo,players:[...state.players],round:state.round,scores:Object.fromEntries(state.players.map(p=>[p,totalHits(p)]))});
   state.gameNo++;
   return;
  }
