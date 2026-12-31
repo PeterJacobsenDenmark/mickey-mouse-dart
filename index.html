@@ -98,17 +98,19 @@ td:first-child{width:43px;min-width:43px;font-size:16px;padding:2px 3px 2px 5px;
 .firework-burst .spark{position:absolute;left:0;top:0;width:7px;height:7px;border-radius:50%;background:var(--spark);box-shadow:0 0 7px var(--spark);animation:firework-pop 5000ms cubic-bezier(.12,.65,.25,1) forwards}
 @keyframes firework-pop{0%{opacity:1;transform:translate(0,0) scale(.5)}75%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.15)}}
 @media(prefers-reduced-motion:reduce){.firework-burst .spark{animation:none;opacity:0}}
-</style>
+.secondary-toolbar{margin-top:-12px}@media(max-width:600px){.toolbar #finishGame{margin-right:auto}.toolbar #nextPlayer{margin-left:auto}.secondary-toolbar{margin-top:-5px}}</style>
 </head>
 <body>
 <main class="app">
 <div class="table-wrap"><table id="scoreTable" aria-label="Mickey Mouse scoretavle"></table></div>
 <div class="toolbar">
-  <button class="primary" id="newGame">＋ Nyt spil</button>
+  <button class="danger" id="finishGame">Afslut spil</button>
   <button id="undo">↶ Fortryd</button>
-  <button class="danger" id="reset">Nulstil spil</button>
-  <button class="primary" id="nextPlayer">Næste spiller →</button>
   <div class="status" id="gameStatus">Klar til kamp!</div>
+  <button class="primary" id="nextPlayer">Næste spiller →</button>
+</div>
+<div class="toolbar secondary-toolbar">
+  <button class="primary" id="newGame">＋ Nyt spil</button>
 </div>
 <div class="legend">
 <span><svg viewBox="0 0 64 42"><path d="M12 34 Q27 22 49 6" fill="none" stroke="#29251f" stroke-width="4" stroke-linecap="round"/></svg> 1 · Streg</span>
