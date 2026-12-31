@@ -193,9 +193,9 @@ function showFireworks(player){
 function render(){
  const table=document.getElementById('scoreTable'),active=currentPlayer(),finished=state.players.every(p=>state.placements[p]);
  table.innerHTML='<thead><tr><th>MÅL</th>'+state.players.map(p=>`<th><div class="playerhead ${p===active?'active-player':''}"><span class="name">${escapeHtml(p)}</span>${placementText(p)}<button data-remove="${escapeHtml(p)}" title="Fjern spiller">Fjern</button></div></th>`).join('')+'</tr></thead><tbody>'+
- TARGETS.map(t=>`<tr><td>${targetLabel(t)}</td>${state.players.map(p=>{let n=nmarks(p,t),disabled=p!==active||!!state.placements[p]||isWinner(p)||finished||state.turnHits>=3||n>=3;return `<td><button class="cell ${n===3?'done':''} ${state.placements[p]||isWinner(p)?'winner-cell':''} ${p===active?'current-cell':''}" data-p="${escapeHtml(p)}" data-t="${t}" ${disabled?'disabled':''} aria-label="${escapeHtml(p)}, ${targetLabel(t)}, ${n} af 3 markeringer" title="${escapeHtml(p)} – ${targetLabel(t)}: ${n}/3">${svgMark(n)}</button></td>`}).join('')}</tr>`).join('')+
+ TARGETS.map(t=>`<tr><td>${targetLabel(t)}</td>${state.players.map(p=>{let n=nmarks(p,t),disabled=p!==active||!!state.placements[p]||isWinner(p)||finished||n>=3;return `<td><button class="cell ${n===3?'done':''} ${state.placements[p]||isWinner(p)?'winner-cell':''} ${p===active?'current-cell':''}" data-p="${escapeHtml(p)}" data-t="${t}" ${disabled?'disabled':''} aria-label="${escapeHtml(p)}, ${targetLabel(t)}, ${n} af 3 markeringer" title="${escapeHtml(p)} – ${targetLabel(t)}: ${n}/3">${svgMark(n)}</button></td>`}).join('')}</tr>`).join('')+
  '<tr class="br-row"><td>BR</td>'+state.players.map(p=>`<td><div class="br-value ${state.placements[p]||isWinner(p)?'winner-cell':''} ${p===active?'current-cell':''}" aria-label="${escapeHtml(p)}, BR ${state.br[p]||0}">${state.br[p]||0}</div></td>`).join('')+'</tr></tbody>';
- const status=finished?'🏆 Alle placeringer er fundet!':active?`Runde ${state.round} · Tur: ${active} · Pile: ${state.turnHits}/3`:'Klar til kamp!';
+ const status=finished?'🏆 Alle placeringer er fundet!':active?`Runde ${state.round} · Tur: ${active} · Træffere: ${state.turnHits}`:'Klar til kamp!';
  document.getElementById('gameStatus').textContent=status;
  const next=document.getElementById('nextPlayer');next.disabled=finished||!active;
  next.textContent=finished?'Spillet afsluttet':'Næste spiller →';
@@ -241,7 +241,7 @@ document.getElementById('scoreTable').addEventListener('click',e=>{
  }
  const b=e.target.closest('[data-p]');if(!b)return;
  const p=b.dataset.p,t=b.dataset.t;
- if(p!==currentPlayer()||state.placements[p]||isWinner(p)||state.turnHits>=3||nmarks(p,t)>=3)return;
+ if(p!==currentPlayer()||state.placements[p]||isWinner(p)||nmarks(p,t)>=3)return;
  snapshot();state.marks[p]??={};state.marks[p][t]=nmarks(p,t)+1;state.turnHits++;if(isWinner(p))showFireworks(p);save();
 });
 document.getElementById('nextPlayer').onclick=()=>{
