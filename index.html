@@ -233,7 +233,7 @@ function finishRound(){
  }
  if(state.players.every(p=>state.placements[p])){
   state.history.push({placements:{...state.placements},date:new Date().toLocaleString('da-DK'),no:state.gameNo,players:[...state.players],round:state.round,scores:Object.fromEntries(state.players.map(p=>[p,totalHits(p)]))});
-  state.gameNo++;
+  state.gameEnded=true;state.gameNo++;
   return;
  }
  state.round++;
@@ -250,7 +250,7 @@ document.getElementById('scoreTable').addEventListener('click',e=>{
   const oldCurrent=currentPlayer(),oldIndex=state.turnIndex;
   state.players=state.players.filter(x=>x!==p);delete state.marks[p];delete state.br[p];delete state.placements[p];
   state.roundPlayers=state.roundPlayers.filter(x=>x!==p);
-  if(oldCurrent===p){state.turnIndex=Math.min(oldIndex,Math.max(0,state.roundPlayers.length-1));state.turnHits=0;}
+  if(oldCurrent===p){state.turnIndex=Math.min(oldIndex,Math.max(0,state.roundPlayers.length-1));state.turnHits=0;state.turnAdded={};}
   else if(state.roundPlayers.indexOf(oldCurrent)>=0)state.turnIndex=state.roundPlayers.indexOf(oldCurrent);
   if(!state.roundPlayers.length){state.roundPlayers=state.players.filter(x=>!state.placements[x]);state.turnIndex=0}
   save();return;
@@ -286,7 +286,6 @@ function ask(title,body,fn){document.getElementById('dialogTitle').textContent=t
 document.getElementById('cancelDialog').onclick=()=>dlg.close();
 document.getElementById('confirmDialogBtn').onclick=()=>{dlg.close();action?.()};
 function resetGame(){state.marks={};state.br={};state.placements={};state.round=1;state.roundPlayers=[...state.players];state.turnIndex=0;state.turnHits=0;state.turnAdded={};state.gameEnded=false;save()}
-document.getElementById('reset').onclick=()=>ask('Nulstil spillet?','Alle markeringer og BR-tællere i det aktuelle spil slettes. Historikken bevares.',()=>{snapshot();resetGame()});
 document.getElementById('newGame').onclick=()=>ask('Start nyt spil?','Det aktuelle spil nulstilles. Historikken bevares.',()=>{snapshot();resetGame()});
 document.getElementById('finishGame').onclick=()=>ask('Afslut spillet?','Spillet afsluttes, og stillingen gemmes i historikken.',()=>{snapshot();const ranked=state.players.map(p=>({p,score:totalHits(p)})).sort((a,b)=>b.score-a.score);state.placements={};let last=null,place=0;ranked.forEach((x,i)=>{if(x.score!==last)place=i+1;state.placements[x.p]=place;last=x.score});state.history.push({placements:{...state.placements},date:new Date().toLocaleString('da-DK'),no:state.gameNo,players:[...state.players],round:state.round,scores:Object.fromEntries(state.players.map(p=>[p,totalHits(p)])),manual:true});state.gameEnded=true;state.gameNo++;save()});
 render();
